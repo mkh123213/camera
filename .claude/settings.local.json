@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Base44__list_user_apps",
+      "mcp__claude_ai_Base44__get_app_preview_url",
+      "WebFetch(domain:preview-sandbox--6a1c025cef59b99e1d317bfc.base44.app)"
+    ]
+  }
+}
