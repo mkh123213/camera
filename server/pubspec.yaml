@@ -1,0 +1,12 @@
+name: build_track_server
+description: Lightweight camera management server for BuildTrack
+version: 1.0.0
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  shelf: ^1.4.2
+  shelf_router: ^1.1.4
+  http: ^1.3.0
+  args: ^2.6.0

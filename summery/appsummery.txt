@@ -1,0 +1,261 @@
+================================================================================
+                        BUILDTRACK - APP SUMMARY
+================================================================================
+
+Project Name:    BuildTrack
+Package Name:    com.example.camera (build_track in pubspec)
+Platform:        Flutter (Android/iOS/Web)
+Backend:         Firebase (Firestore + Firebase Auth)
+Camera Server:   Dart (shelf) — lightweight local server
+Architecture:    Clean Architecture (Cubit + Repository pattern)
+
+================================================================================
+                           WHAT IS BUILDTRACK?
+================================================================================
+
+BuildTrack is a construction project management app with live camera
+monitoring. It allows construction companies to track projects, apartment
+units, construction progress, and view live camera feeds from job sites.
+
+================================================================================
+                              FEATURES
+================================================================================
+
+1. AUTHENTICATION
+   - Email/password login & registration
+   - Google Sign-In
+   - Forgot/reset password
+   - Role-based access (admin, manager, owner)
+
+2. DASHBOARD
+   - Total projects, apartments, pending approvals stats
+   - Average construction progress across all units
+   - Recent status updates
+   - Project overview with progress bars
+   - Pending approval alerts
+
+3. PROJECTS (CRUD)
+   - Create/edit/delete construction projects
+   - Project details: name, description, location, dates, status, budget
+   - Cover image support
+   - Statuses: planning, ongoing, paused, delayed, completed
+   - View all apartment units per project
+
+4. APARTMENTS (CRUD)
+   - Create/edit apartment units linked to projects
+   - Search by unit number or owner name
+   - Filter by project and construction stage
+   - Types: studio, 1br, 2br, 3br, 4br, penthouse
+   - Owner info: name, email, phone
+   - Progress tracking (0-100%)
+   - Construction stages: not_started, foundation, structural, mep,
+     finishing, quality_assurance, completed
+
+5. STATUS UPDATES & APPROVAL WORKFLOW
+   - Post updates with title, description, stage, media URLs
+   - Admin approves or rejects updates
+   - Rejection with reason
+   - Updates linked to apartments and projects
+
+6. LIVE CAMERAS
+   - Real-time MJPEG stream viewer (no WebView, native performance)
+   - Connects to IP Webcam Android app cameras
+   - Auto-reconnect on stream drop
+   - Toggle camera active/inactive
+   - LIVE/OFFLINE/RECONNECTING status indicators
+   - Create/edit/delete cameras linked to projects
+
+7. AUDIT LOG
+   - Full activity timeline: project/apartment/camera/update events
+   - Filter by action type
+   - Tracks: who did what, when, and details
+
+8. OWNER PORTAL
+   - Read-only view for apartment owners
+   - Construction stage timeline with visual progress
+   - Approved status updates only
+   - Personal welcome with apartment details
+
+9. CAMERA SERVER (Dart backend)
+   - Stream proxy: route camera feeds through central server
+   - Health checks: ping cameras for online/offline status
+   - Video recording: MP4 recording via FFmpeg
+   - CORS enabled for web access
+   - API endpoints for all camera operations
+
+================================================================================
+                          ROLE-BASED ACCESS
+================================================================================
+
+  ADMIN:    Dashboard, Projects, Apartments, Cameras, Audit Log
+            Can approve/reject updates, delete projects/cameras
+
+  MANAGER:  Dashboard, Projects, Apartments
+            Can create projects and units, post updates
+
+  OWNER:    Owner Portal only
+            Read-only view of their linked apartment
+
+================================================================================
+                        PROJECT STRUCTURE
+================================================================================
+
+lib/
+  main.dart                              # App entry point
+  build_track_app.dart                   # MaterialApp.router setup
+  core/
+    di/service_locator.dart              # GetIt dependency injection
+    routing/app_router.dart              # GoRouter with auth guards
+    routing/app_routes.dart              # Route path constants
+    constants/firestore_collections.dart # Firestore collection names
+    constants/server_config.dart         # Camera server URL config
+    widgets/status_badge.dart            # Shared status badge widget
+  features/
+    auth/
+      data/models/app_user_model.dart
+      data/data_source/auth_remote_data_source.dart
+      data/repos/auth_repo.dart
+      presentation/cubit/auth_cubit.dart
+      presentation/screens/login_screen.dart
+      presentation/screens/register_screen.dart
+      presentation/screens/forgot_password_screen.dart
+      presentation/refactor/login_body.dart
+      presentation/refactor/register_body.dart
+      presentation/refactor/forgot_password_body.dart
+      presentation/widgets/auth_layout.dart
+    dashboard/
+      presentation/cubit/dashboard_cubit.dart
+      presentation/screens/dashboard_screen.dart
+      presentation/refactor/dashboard_body.dart
+      presentation/widgets/stat_card.dart
+    projects/
+      data/models/project_model.dart
+      data/data_source/project_remote_data_source.dart
+      data/repos/project_repo.dart
+      presentation/cubit/projects_cubit.dart
+      presentation/cubit/project_detail_cubit.dart
+      presentation/screens/projects_screen.dart
+      presentation/screens/project_detail_screen.dart
+      presentation/refactor/projects_body.dart
+      presentation/refactor/project_detail_body.dart
+      presentation/refactor/project_form_sheet.dart
+      presentation/widgets/project_card.dart
+    apartments/
+      data/models/apartment_model.dart
+      data/data_source/apartment_remote_data_source.dart
+      data/repos/apartment_repo.dart
+      presentation/cubit/apartments_cubit.dart
+      presentation/cubit/apartment_detail_cubit.dart
+      presentation/screens/apartments_screen.dart
+      presentation/screens/apartment_detail_screen.dart
+      presentation/refactor/apartments_body.dart
+      presentation/refactor/apartment_detail_body.dart
+      presentation/refactor/apartment_form_sheet.dart
+    status_updates/
+      data/models/status_update_model.dart
+      data/data_source/status_update_remote_data_source.dart
+      data/repos/status_update_repo.dart
+    cameras/
+      data/models/camera_model.dart
+      data/data_source/camera_remote_data_source.dart
+      data/repos/camera_repo.dart
+      presentation/cubit/cameras_cubit.dart
+      presentation/screens/cameras_screen.dart
+      presentation/refactor/cameras_body.dart
+      presentation/widgets/camera_stream_widget.dart
+    audit_log/
+      data/models/audit_log_model.dart
+      data/data_source/audit_log_remote_data_source.dart
+      data/repos/audit_log_repo.dart
+      presentation/cubit/audit_log_cubit.dart
+      presentation/screens/audit_log_screen.dart
+      presentation/refactor/audit_log_body.dart
+    owner_portal/
+      presentation/cubit/owner_portal_cubit.dart
+      presentation/screens/owner_portal_screen.dart
+      presentation/refactor/owner_portal_body.dart
+      presentation/widgets/stage_timeline.dart
+    shell/
+      presentation/screens/shell_screen.dart  # Sidebar + header layout
+
+server/
+  bin/server.dart                        # Server entry point
+  lib/camera_server.dart                 # Routes + middleware
+  lib/camera_proxy.dart                  # Stream/snapshot proxy
+  lib/health_checker.dart                # Camera health monitoring
+  lib/recorder.dart                      # MP4 video recording (FFmpeg)
+
+================================================================================
+                          TECH STACK
+================================================================================
+
+  Flutter SDK:         3.11.5+
+  State Management:    flutter_bloc (Cubit)
+  Routing:             go_router
+  Dependency Inject:   get_it
+  Backend:             Firebase (Firestore + Auth)
+  Localization:        easy_localization
+  Theme:               corereusablepackage (AppTheme light/dark)
+  Camera Streaming:    Native MJPEG parser (dart:io HttpClient)
+  Video Recording:     FFmpeg (via Dart Process)
+  Server Framework:    shelf + shelf_router
+  UI Components:       corereusablepackage widgets
+
+================================================================================
+                     FIREBASE COLLECTIONS
+================================================================================
+
+  users            - User profiles with role (admin/manager/owner)
+  projects         - Construction projects
+  apartments       - Apartment units linked to projects
+  status_updates   - Progress updates with approval workflow
+  cameras          - Camera configurations
+  audit_logs       - Activity timeline
+
+================================================================================
+                   CAMERA SERVER API
+================================================================================
+
+  GET  /api/cameras/snapshot?url=<cam>    Proxy a JPEG snapshot
+  GET  /api/cameras/stream?url=<cam>      Proxy MJPEG stream
+  GET  /api/cameras/health?url=<cam>      Check camera online status
+  POST /api/cameras/record/start?url=<cam>&name=<name>   Start MP4 recording
+  POST /api/cameras/record/stop?id=<id>   Stop recording
+  GET  /api/cameras/recordings            List recorded videos
+  GET  /api/status                        Server status
+
+  Start server:  cd server && dart run bin/server.dart --port 3000
+
+================================================================================
+                     CI/CD & DEPLOYMENT
+================================================================================
+
+  Flavors:         dev, staging, production (android/app/build.gradle.kts)
+  Fastlane:        android/fastlane/ (Firebase App Distribution)
+  GitHub Actions:  .github/workflows/deploy.yml (auto-deploy on push to main)
+  Launch Configs:  .vscode/launch.json (DEV, STAGING, PROD)
+
+================================================================================
+                       SETUP STEPS
+================================================================================
+
+  1. flutter pub get
+  2. Configure Firebase: flutterfire configure (or add google-services.json)
+  3. Create Firestore indexes for composite queries
+  4. Set FIREBASE_CLI_TOKEN in GitHub secrets for CI/CD
+  5. Install FFmpeg on server machine for video recording
+  6. Update server_config.dart with your server IP
+  7. Start camera server: cd server && dart run bin/server.dart
+  8. Run app: flutter run --flavor dev
+
+================================================================================
+                     TOTAL FILE COUNT
+================================================================================
+
+  Dart files (lib/):     62
+  Server files:           5
+  Config files:           7 (pubspec, launch.json, Fastlane, GitHub Actions)
+  Translation files:      1 (en.json)
+  Total:                ~75 files
+
+================================================================================
